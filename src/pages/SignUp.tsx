@@ -22,7 +22,7 @@ const SignUp = () => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const res = await api.auth.signup({ name: name || 'Alex', goal: selectedGoal, email, password });
+      const res = await api.auth.signup({ name: name || 'Sudhanshu', goal: selectedGoal, email, password });
       setUser(res.user);
       setIsOnboarded(true);
       navigate('/home');

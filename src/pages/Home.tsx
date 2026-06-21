@@ -5,6 +5,7 @@ import { Camera, MessageCircle, Accessibility, Dumbbell, Droplets, Footprints, F
 import { api } from '@/lib/api';
 import { useApp } from '@/contexts/AppContext';
 import BottomNav from '@/components/BottomNav';
+import GymDetailsModal from '@/components/GymDetailsModal';
 
 const quickActions = [
   { 
@@ -59,6 +60,7 @@ const Home = () => {
   const [progressData, setProgressData] = useState<any[]>([]);
   const [gymOffers, setGymOffers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedGym, setSelectedGym] = useState<any>(null);
 
   useEffect(() => {
     const loadData = async () => {
@@ -211,7 +213,11 @@ const Home = () => {
           </div>
           <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-4">
             {gymOffers.map((g) => (
-              <div key={g.id} className="glass rounded-2xl overflow-hidden min-w-[210px] flex-shrink-0 border border-white/5 hover:border-primary/20 transition-all duration-300 hover:scale-[1.01]">
+              <div 
+                key={g.id} 
+                onClick={() => setSelectedGym(g)}
+                className="glass rounded-2xl overflow-hidden min-w-[210px] flex-shrink-0 border border-white/5 hover:border-primary/20 transition-all duration-300 hover:scale-[1.01] cursor-pointer"
+              >
                 <div className="h-28 relative">
                   <img src={g.image} alt={g.name} className="w-full h-full object-cover" />
                   <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-lg flex items-center gap-1">
@@ -229,6 +235,7 @@ const Home = () => {
         </motion.div>
       </div>
       <BottomNav />
+      <GymDetailsModal gym={selectedGym} onClose={() => setSelectedGym(null)} />
     </div>
   );
 };

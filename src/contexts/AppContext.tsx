@@ -18,7 +18,7 @@ interface AppState {
 }
 
 const defaultUser: UserProfile = {
-  name: 'Alex',
+  name: 'Sudhanshu',
   goal: 'Build Muscle',
   weight: 75,
   height: 178,

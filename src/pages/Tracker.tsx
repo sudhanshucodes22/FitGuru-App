@@ -31,6 +31,28 @@ interface Habit {
 const CATEGORIES = ['Fitness', 'Diet', 'Mental', 'Sleep', 'Custom'];
 const COLORS = ['#C6FF00', '#00E5FF', '#FF1744', '#D400FF', '#FF9100'];
 
+const getHabitBackground = (name: string, category: string) => {
+    const lowercaseName = name.toLowerCase();
+    const lowercaseCategory = category.toLowerCase();
+    
+    if (lowercaseName.includes('water') || lowercaseName.includes('hydration') || lowercaseName.includes('drink')) {
+        return 'https://images.unsplash.com/photo-1548839130-3fd2e291aa83?w=600&auto=format&fit=crop&q=60';
+    }
+    if (lowercaseName.includes('step') || lowercaseName.includes('walk') || lowercaseName.includes('run') || lowercaseName.includes('cardio') || lowercaseCategory === 'fitness') {
+        return 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&auto=format&fit=crop&q=60';
+    }
+    if (lowercaseName.includes('sleep') || lowercaseName.includes('bed') || lowercaseName.includes('rest') || lowercaseCategory === 'sleep') {
+        return 'https://images.unsplash.com/photo-1511295742364-92767fa62d9f?w=600&auto=format&fit=crop&q=60';
+    }
+    if (lowercaseName.includes('meditation') || lowercaseName.includes('mindful') || lowercaseName.includes('breath') || lowercaseCategory === 'mental') {
+        return 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&auto=format&fit=crop&q=60';
+    }
+    if (lowercaseCategory === 'diet' || lowercaseName.includes('eat') || lowercaseName.includes('meal') || lowercaseName.includes('food')) {
+        return 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&auto=format&fit=crop&q=60';
+    }
+    return 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600&auto=format&fit=crop&q=60';
+};
+
 const Tracker: React.FC = () => {
     const [habits, setHabits] = useState<Habit[]>([]);
     const [isManagerOpen, setIsManagerOpen] = useState(false);
@@ -205,8 +227,18 @@ const Tracker: React.FC = () => {
 
             {/* My Habits Section */}
             <section className="mb-8 relative z-10">
-                <div className="flex justify-between items-end mb-4">
+                <div className="flex justify-between items-center mb-4">
                     <h2 className="font-heading text-xl text-primary/80 tracking-wide uppercase">My Habits</h2>
+                    <Button
+                        onClick={() => {
+                            setIsManagerOpen(true);
+                            setIsAddMode(true);
+                        }}
+                        className="h-9 px-4 rounded-xl bg-primary text-black font-black text-xs hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(0,255,85,0.2)]"
+                    >
+                        <Plus size={14} strokeWidth={3} />
+                        <span>Add Habit</span>
+                    </Button>
                 </div>
 
                 <div className="space-y-3">
@@ -215,28 +247,38 @@ const Tracker: React.FC = () => {
                             key={habit.id}
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="glass rounded-2xl p-4 flex items-center gap-4 relative overflow-hidden cursor-pointer hover:border-primary/20 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200"
+                            className="glass rounded-2xl p-4 flex items-center gap-4 relative overflow-hidden cursor-pointer hover:border-primary/20 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 group"
                             onClick={() => toggleHabit(habit.id)}
                         >
+                            {/* Habit Backdrop Image with Opacity Mask */}
+                            <div className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
+                                <img 
+                                    src={getHabitBackground(habit.name, habit.category)} 
+                                    alt="" 
+                                    className="w-full h-full object-cover opacity-[0.12] transition-opacity duration-300 group-hover:opacity-[0.24] group-hover:scale-[1.03] transform duration-500" 
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/60 to-transparent" />
+                            </div>
+
                             <div
-                                className="absolute left-0 top-0 bottom-0 w-1"
+                                className="absolute left-0 top-0 bottom-0 w-1 z-10"
                                 style={{ backgroundColor: habit.color }}
                             />
-                            <div className={`h-9 w-9 rounded-xl flex items-center justify-center border transition-all duration-300 ${
+                            <div className={`h-9 w-9 rounded-xl flex items-center justify-center border transition-all duration-300 relative z-10 ${
                                 habit.completedDates.includes(format(new Date(), 'yyyy-MM-dd'))
                                   ? 'bg-primary border-primary text-black scale-105 shadow-[0_0_15px_rgba(0,255,85,0.3)]'
                                   : 'bg-white/5 border-white/5 text-white/20'
                                 }`}>
                                 <Check size={18} strokeWidth={3.5} />
                             </div>
-                            <div className="flex-1">
+                            <div className="flex-1 relative z-10">
                                 <h3 className="font-heading text-lg leading-none mb-1">{habit.name}</h3>
                                 <p className="text-[10px] text-white/40 uppercase tracking-tighter">{habit.time || 'flexible'} • {habit.category}</p>
                             </div>
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-white/20 hover:text-white"
+                                className="text-white/20 hover:text-white relative z-10"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setHistoryHabit(habit);
@@ -246,6 +288,20 @@ const Tracker: React.FC = () => {
                             </Button>
                         </motion.div>
                     ))}
+
+                    {/* Dashed Add Habit Card at bottom */}
+                    <motion.button
+                        whileHover={{ scale: 1.01 }}
+                        whileTap={{ scale: 0.99 }}
+                        onClick={() => {
+                            setIsManagerOpen(true);
+                            setIsAddMode(true);
+                        }}
+                        className="w-full h-16 rounded-2xl border-2 border-dashed border-white/10 hover:border-primary/30 text-white/30 hover:text-primary transition-all flex items-center justify-center gap-2 font-bold text-xs bg-white/[0.01]"
+                    >
+                        <Plus size={14} strokeWidth={3} />
+                        <span>ADD NEW HABIT</span>
+                    </motion.button>
                 </div>
             </section>
 

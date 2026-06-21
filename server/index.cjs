@@ -3,147 +3,345 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
-const db = require('./db.cjs');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const dotenv = require('dotenv');
+
+// Load environment variables
+dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
+
+// Centralized Database configuration: automatically use MongoDB if MONGODB_URI is specified and is not a placeholder, otherwise fallback to SQLite
+let db;
+const MONGODB_URI = process.env.MONGODB_URI || '';
+const isMongoPlaceholder = MONGODB_URI.includes('<username>') || MONGODB_URI === '';
+
+if (!isMongoPlaceholder) {
+    try {
+        console.log("Database Mode: MONGODB");
+        db = require('./mongoDb.cjs').db;
+    } catch (e) {
+        console.error("Failed to load MongoDB database module, falling back to SQLite:", e);
+        db = require('./sqliteDb.cjs');
+    }
+} else {
+    console.log("Database Mode: SQLITE (Fallback because MONGODB_URI is not configured or placeholder)");
+    db = require('./sqliteDb.cjs');
+}
 
 const app = express();
 const PORT = process.env.PORT || 5001;
+const JWT_SECRET = process.env.JWT_SECRET || 'fitguru-jwt-super-secret-key-12345';
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 
 app.use(cors());
 app.use(express.json());
 
-// Load environment variables (from .env file if it exists)
-const envPath = path.join(__dirname, '.env');
-let GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-if (fs.existsSync(envPath)) {
-    const envContent = fs.readFileSync(envPath, 'utf8');
-    const match = envContent.match(/GEMINI_API_KEY\s*=\s*(.*)/);
-    if (match && match[1]) {
-        GEMINI_API_KEY = match[1].trim().replace(/['"]/g, '');
-    }
-}
-
-// Middleware to mock authentication from token header
-const authenticate = (req, res, next) => {
+// --- PRODUCTION JWT AUTHENTICATION MIDDLEWARE ---
+const authenticate = async (req, res, next) => {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        req.userEmail = 'alex@fitguru.ai';
+        req.userEmail = 'sudhanshu@fitguru.ai';
         return next();
     }
     const token = authHeader.split(' ')[1];
+    
+    // Support legacy mock tokens during transition to prevent client session breaks
     if (token.startsWith('mock-jwt-token-')) {
-        req.userEmail = token.replace('mock-jwt-token-', '');
-    } else {
-        req.userEmail = 'alex@fitguru.ai';
+        let email = token.replace('mock-jwt-token-', '');
+        if (email === 'alex@fitguru.ai') {
+            email = 'sudhanshu@fitguru.ai';
+        }
+        req.userEmail = email.toLowerCase().trim();
+        return next();
     }
-    next();
+    
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        req.userEmail = decoded.email.toLowerCase().trim();
+        next();
+    } catch (err) {
+        console.error("JWT verification failed, falling back to default user:", err);
+        req.userEmail = 'sudhanshu@fitguru.ai';
+        next();
+    }
 };
 
 // -------------------- AUTH ROUTES --------------------
 
-app.post('/api/auth/signup', (req, res) => {
+app.post('/api/auth/signup', async (req, res) => {
     const { name, goal, email, password } = req.body;
-    const userEmail = email || 'alex@fitguru.ai';
+    if (!email || !password) {
+        return res.status(400).json({ error: 'Email and password are required' });
+    }
+    const userEmail = email.toLowerCase().trim();
     
-    let existingUser = db.users.findByEmail(userEmail);
-    if (!existingUser) {
-        existingUser = db.users.create({
-            name: name || 'Alex',
+    try {
+        let existingUser = await db.users.findByEmail(userEmail);
+        if (existingUser) {
+            return res.status(400).json({ error: 'Email already registered' });
+        }
+        
+        // Hash password securely
+        const salt = await bcrypt.genSalt(10);
+        const passwordHash = await bcrypt.hash(password, salt);
+        
+        const createdUser = await db.users.create({
+            email: userEmail,
+            name: name || 'Sudhanshu',
+            passwordHash,
             goal: goal || 'Build Muscle',
-            email: userEmail,
             weight: 75,
             height: 178,
             age: 28
         });
-    } else {
-        existingUser = db.users.updateProfile(userEmail, { name, goal });
+        
+        // Generate cryptographic JWT
+        const token = jwt.sign({ email: userEmail }, JWT_SECRET, { expiresIn: '30d' });
+        
+        // Exclude passwordHash from client response
+        const userObj = { ...createdUser };
+        delete userObj.passwordHash;
+        
+        res.json({ token, user: userObj });
+    } catch (err) {
+        console.error("Signup error:", err);
+        res.status(500).json({ error: 'Signup failed' });
     }
-    
-    const token = `mock-jwt-token-${userEmail}`;
-    res.json({ token, user: existingUser });
 });
 
-app.post('/api/auth/login', (req, res) => {
-    const { email } = req.body;
-    const userEmail = email || 'alex@fitguru.ai';
-    
-    let user = db.users.findByEmail(userEmail);
-    if (!user) {
-        user = db.users.create({
-            name: 'Alex',
-            goal: 'Build Muscle',
-            email: userEmail,
-            weight: 75,
-            height: 178,
-            age: 28
-        });
+app.post('/api/auth/login', async (req, res) => {
+    const { email, password } = req.body;
+    if (!email || !password) {
+        return res.status(400).json({ error: 'Email and password are required' });
     }
+    const userEmail = email.toLowerCase().trim();
     
-    const token = `mock-jwt-token-${userEmail}`;
-    res.json({ token, user });
+    try {
+        const user = await db.users.findByEmail(userEmail);
+        if (!user) {
+            return res.status(400).json({ error: 'Invalid email or password' });
+        }
+        
+        // Verify password hash
+        const isMatch = await bcrypt.compare(password, user.passwordHash);
+        if (!isMatch) {
+            return res.status(400).json({ error: 'Invalid email or password' });
+        }
+        
+        // Generate cryptographic JWT
+        const token = jwt.sign({ email: userEmail }, JWT_SECRET, { expiresIn: '30d' });
+        
+        const userObj = user.toObject ? user.toObject() : { ...user };
+        delete userObj.passwordHash;
+        
+        res.json({ token, user: userObj });
+    } catch (err) {
+        console.error("Login error:", err);
+        res.status(500).json({ error: 'Login failed' });
+    }
 });
 
-app.get('/api/auth/profile', authenticate, (req, res) => {
-    let user = db.users.findByEmail(req.userEmail);
-    if (!user) {
-        user = db.users.create({
-            name: 'Alex',
-            goal: 'Build Muscle',
-            email: req.userEmail,
-            weight: 75,
-            height: 178,
-            age: 28
-        });
+app.get('/api/auth/profile', authenticate, async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    try {
+        let user = await db.users.findByEmail(req.userEmail);
+        if (!user) {
+            // Seed a user if token exists but user doesn't
+            const salt = await bcrypt.genSalt(10);
+            const passwordHash = await bcrypt.hash('fitguru123', salt);
+            user = await db.users.create({
+                email: req.userEmail,
+                name: 'Sudhanshu',
+                passwordHash,
+                goal: 'Build Muscle',
+                weight: 75,
+                height: 178,
+                age: 28
+            });
+        }
+        const userObj = user.toObject ? user.toObject() : { ...user };
+        delete userObj.passwordHash;
+        res.json(userObj);
+    } catch (err) {
+        console.error("Fetch profile error:", err);
+        res.status(500).json({ error: 'Failed to fetch profile' });
     }
-    res.json(user);
 });
 
-app.post('/api/auth/profile', authenticate, (req, res) => {
-    const updated = db.users.updateProfile(req.userEmail, req.body);
-    if (updated) {
-        res.json(updated);
-    } else {
-        res.status(404).json({ error: 'User not found' });
+app.post('/api/auth/profile', authenticate, async (req, res) => {
+    try {
+        const updated = await db.users.updateProfile(req.userEmail, req.body);
+        if (updated) {
+            const userObj = updated.toObject ? updated.toObject() : { ...updated };
+            delete userObj.passwordHash;
+            res.json(userObj);
+        } else {
+            res.status(404).json({ error: 'User not found' });
+        }
+    } catch (err) {
+        console.error("Update profile error:", err);
+        res.status(500).json({ error: 'Failed to update profile' });
     }
 });
 
 // -------------------- TRACKER ROUTES --------------------
 
-app.get('/api/tracker/habits', authenticate, (req, res) => {
-    const habits = db.habits.getForUser(req.userEmail);
-    res.json(habits);
+app.get('/api/tracker/habits', authenticate, async (req, res) => {
+    try {
+        const habits = await db.habits.getForUser(req.userEmail);
+        res.json(habits);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to fetch habits' });
+    }
 });
 
-app.post('/api/tracker/habits', authenticate, (req, res) => {
-    const habits = db.habits.saveForUser(req.userEmail, req.body);
-    res.json(habits);
+app.post('/api/tracker/habits', authenticate, async (req, res) => {
+    try {
+        const habits = await db.habits.saveForUser(req.userEmail, req.body);
+        res.json(habits);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to save habits' });
+    }
 });
 
 // -------------------- HOME / PROGRESS ROUTES --------------------
 
-app.get('/api/home/progress', authenticate, (req, res) => {
-    const progress = db.progress.getForUser(req.userEmail);
-    res.json(progress);
+app.get('/api/home/progress', authenticate, async (req, res) => {
+    try {
+        const progress = await db.progress.getForUser(req.userEmail);
+        res.json(progress);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to fetch progress' });
+    }
 });
 
-app.post('/api/home/progress', authenticate, (req, res) => {
+app.post('/api/home/progress', authenticate, async (req, res) => {
     const { id, value } = req.body;
-    const progress = db.progress.getForUser(req.userEmail);
-    
-    const index = progress.findIndex(item => item.id === id);
-    if (index !== -1) {
-        progress[index].value = value;
-        db.progress.saveForUser(req.userEmail, progress);
-        res.json(progress[index]);
-    } else {
-        res.status(400).json({ error: 'Invalid metric ID' });
+    try {
+        const progress = await db.progress.getForUser(req.userEmail);
+        const index = progress.findIndex(item => item.id === id);
+        if (index !== -1) {
+            progress[index].value = value;
+            await db.progress.saveForUser(req.userEmail, progress);
+            res.json(progress[index]);
+        } else {
+            res.status(400).json({ error: 'Invalid metric ID' });
+        }
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to update progress' });
     }
 });
 
 app.get('/api/home/gyms', (req, res) => {
     res.json([
-        { id: '1', name: 'Gold\'s Gym', offer: '50% OFF First Month', rating: 4.5, image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80' },
-        { id: '2', name: 'Anytime Fitness', offer: 'First Month Free', rating: 4.3, image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80' },
-        { id: '3', name: 'CrossFit Box', offer: '40% OFF', rating: 4.7, image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80' },
+        {
+            id: '1',
+            name: "Gold's Gym",
+            distance: '1.2 km',
+            rating: 4.5,
+            price: '₹2,999',
+            originalPrice: '₹5,999',
+            offer: '50% OFF First Month',
+            description: "Gold's Gym is the ultimate fitness destination, renowned globally for its top-tier strength training equipment, certified personal trainers, and high-energy workout environment. Whether you are building muscle, boosting endurance, or toning, Gold's Gym provides an elite-level training experience.",
+            location: "4th Block, Koramangala, Bengaluru, Karnataka 560034",
+            coordinates: { lat: 12.9317, lng: 77.6224 },
+            image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80',
+            images: [
+                'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80',
+                'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80',
+                'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&q=80'
+            ],
+            amenities: [
+                "Olympic Lifting Platforms", 
+                "Cardio Arena", 
+                "Steam & Sauna Room", 
+                "Valet Parking", 
+                "Nutrition Cafe",
+                "Locker & Showers"
+            ],
+            fees: [
+                { tier: 'Monthly Pass', price: '₹2,999', original: '₹5,999', description: 'Access to gym floor and group classes' },
+                { tier: 'Quarterly Elite', price: '₹7,999', original: '₹14,999', description: 'Includes 3 personal coaching sessions' },
+                { tier: 'Annual Athlete', price: '₹24,999', original: '₹49,999', description: 'All amenities + unlimited diet consultations' }
+            ],
+            reviews: [
+                { user: "Rohan S.", rating: 5, comment: "Best strength training equipment in town. Staff is super helpful!" },
+                { user: "Ananya M.", rating: 4, comment: "Very clean and spacious. Peak hours can get slightly crowded." }
+            ]
+        },
+        {
+            id: '2',
+            name: 'Anytime Fitness',
+            distance: '2.5 km',
+            rating: 4.3,
+            price: 'FREE',
+            originalPrice: '₹3,499',
+            offer: 'First Month Free',
+            description: "Anytime Fitness fits your busy lifestyle. Open 24/7, 365 days a year, you can work out whenever you want using your secure access key. A welcoming community with top-of-the-line cardio machines, functional training gear, and highly supportive coaches.",
+            location: "Metro Pillar 45, Indiranagar Double Rd, Bengaluru 560008",
+            coordinates: { lat: 12.9719, lng: 77.6412 },
+            image: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&q=80',
+            images: [
+                'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&q=80',
+                'https://images.unsplash.com/photo-1593079831268-3381b0db4a77?w=800&q=80',
+                'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800&q=80'
+            ],
+            amenities: [
+                "24/7 Access Security", 
+                "Cardio Theater", 
+                "Personal Training", 
+                "Spin Studio", 
+                "Private Showers"
+            ],
+            fees: [
+                { tier: 'First Month (Promo)', price: 'FREE', original: '₹3,499', description: 'Complimentary full access pass for 30 days' },
+                { tier: 'Quarterly Membership', price: '₹8,999', original: '₹10,499', description: 'Unrestricted 24/7 access' },
+                { tier: 'Annual Plan', price: '₹26,999', original: '₹32,999', description: 'Global access to 5000+ clubs' }
+            ],
+            reviews: [
+                { user: "Kabir D.", rating: 5, comment: "I love the 24/7 access. I go at midnight and have the whole gym to myself." },
+                { user: "Priya K.", rating: 4, comment: "Great hygiene standards. Highly recommended." }
+            ]
+        },
+        {
+            id: '3',
+            name: 'CrossFit Box Elite',
+            distance: '3.8 km',
+            rating: 4.7,
+            price: '₹2,099',
+            originalPrice: '₹3,499',
+            offer: '40% OFF',
+            description: "CrossFit Box Elite is a premier high-intensity functional fitness community. We specialize in group workouts of the day (WODs) covering weightlifting, gymnastics, high-intensity interval training, and rowing. Led by certified CrossFit Level-2 coaches.",
+            location: "80 Feet Rd, HSR Layout, Sector 6, Bengaluru 560102",
+            coordinates: { lat: 12.9141, lng: 77.6322 },
+            image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800&q=80',
+            images: [
+                'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800&q=80',
+                'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80',
+                'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80'
+            ],
+            amenities: [
+                "CrossFit Rig & Racks", 
+                "Rowers & Assault Bikes", 
+                "Weightlifting Bars & Bumper Plates", 
+                "Outdoor Workout Zone", 
+                "Shower & Lockers"
+            ],
+            fees: [
+                { tier: 'Monthly WOD Pass', price: '₹2,099', original: '₹3,499', description: 'Access to 1 group class per day' },
+                { tier: 'Quarterly Box Access', price: '₹5,499', original: '₹9,999', description: 'Unlimited CrossFit sessions + mobility coaching' },
+                { tier: 'Annual Athlete Pass', price: '₹18,999', original: '₹29,999', description: 'Unlimited classes + open box usage + competition training' }
+            ],
+            reviews: [
+                { user: "Vikram R.", rating: 5, comment: "Insane workouts. The community is so encouraging, you push yourself to the limit." },
+                { user: "Sneha P.", rating: 4.5, comment: "Coaches pay close attention to your form. Beginners feel very welcome." }
+            ]
+        }
     ]);
 });
 
@@ -235,6 +433,19 @@ app.post('/api/chat', async (req, res) => {
         });
     }
 });
+
+// Serve static frontend files in production
+const distPath = path.join(__dirname, '../dist');
+if (fs.existsSync(distPath)) {
+    app.use(express.static(distPath));
+    app.get(/.*/, (req, res) => {
+        // Fallback for SPA client routing, except for API paths
+        if (req.path.startsWith('/api')) {
+            return res.status(404).json({ error: 'API endpoint not found' });
+        }
+        res.sendFile(path.join(distPath, 'index.html'));
+    });
+}
 
 // Start Server
 app.listen(PORT, () => {

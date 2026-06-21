@@ -26,3 +26,8 @@ dist-ssr
 # Backup folder
 Fit-guru-main/
 
+# Credentials and databases
+.env
+server/.env
+server/data/*.db
+server/data/*.json

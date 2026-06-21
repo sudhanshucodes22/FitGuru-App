@@ -81,105 +81,299 @@ const BadgeVisual = ({ id, tier, unlocked, isHovered }: { id: string; tier: stri
     bg: 'rgba(255,255,255,0.05)'
   };
 
-  const gradId = `grad-${tier}-${id}`;
-  const filterId = `glow-${tier}-${id}`;
-
   const renderIconContent = () => {
     switch (id) {
       // DIAMOND
-      case 'd1': // Diamond Legend (Crown)
-        return (
-          <path d="M32 45 L38 56 H62 L68 45 L57 50 L50 36 L43 50 Z M38 56 L38 62 H62 L62 56" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        );
-      case 'd2': // Diamond Beast (Zap)
-        return (
-          <path d="M54 32 L36 51 H48 L44 66 L62 47 H50 Z" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
-        );
-      case 'd3': // Ultimate Athlete (Shield with Wings)
+      case 'd1': // Diamond Legend (3D Faceted Diamond & Crown)
         return (
           <g>
-            <path d="M50 32 L66 37 V52 C66 62 50 67 50 67 C50 67 34 62 34 52 V37 Z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
-            <path d="M44 48 L48 52 L56 44" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+            {/* Top crown */}
+            <path d="M42 22 L45 28 L50 25 L55 28 L58 22 L53 24 L50 20 L47 24 Z" fill="url(#grad-GOLD-inner)" stroke="#FFF" strokeWidth="0.5" />
+            <circle cx="50" cy="19" r="1" fill="#FEF08A" />
+            
+            {/* 3D Faceted Diamond */}
+            {/* Top facets */}
+            <polygon points="50,30 34,42 42,42" fill="#D8B4FE" opacity="0.95" />
+            <polygon points="50,30 42,42 50,42" fill="#A855F7" />
+            <polygon points="50,30 50,42 58,42" fill="#9333EA" />
+            <polygon points="50,30 58,42 66,42" fill="#7E22CE" opacity="0.95" />
+            
+            {/* Bottom facets */}
+            <polygon points="34,42 50,68 42,42" fill="#701A75" />
+            <polygon points="42,42 50,68 50,42" fill="#4C1D95" />
+            <polygon points="50,42 50,68 58,42" fill="#3B0764" />
+            <polygon points="58,42 50,68 66,42" fill="#581C87" />
+            
+            {/* Shiny highlights */}
+            <circle cx="34" cy="42" r="1.2" fill="#FFF" />
+            <circle cx="66" cy="42" r="1.2" fill="#FFF" />
+            <circle cx="50" cy="30" r="1" fill="#FFF" />
+            <polygon points="50,26 51,28 53,28 51,29 50,31 49,29 47,28 49,28" fill="#FFF" />
+          </g>
+        );
+      case 'd2': // Diamond Beast (3D Zap)
+        return (
+          <g>
+            {/* Extruded Side Shadow */}
+            <polygon points="53,25 39,47 48,47 43,67 45,68 51,49 42,49 55,27" fill="#3B0764" />
+            {/* Front lightning face */}
+            <polygon points="55,25 37,48 47,48 42,68 58,45 49,45" fill="url(#grad-lightning)" stroke="#E9D5FF" strokeWidth="0.75" />
+            {/* Glowing sparkle details */}
+            <path d="M30 35 L32 37 L30 39 L28 37 Z" fill="#F472B6" />
+            <path d="M68 52 L70 54 L68 56 L66 54 Z" fill="#F472B6" />
+          </g>
+        );
+      case 'd3': // Ultimate Athlete (Winged Medal)
+        return (
+          <g>
+            {/* Wings */}
+            {/* Left wing feathers */}
+            <path d="M38 46 C28 38, 22 43, 22 53 C22 56, 26 60, 32 58 C30 54, 32 48, 38 46 Z" fill="url(#grad-wing)" opacity="0.85" />
+            <path d="M36 50 C26 44, 24 48, 24 56 C24 58, 28 61, 32 59" fill="none" stroke="url(#grad-wing-stroke)" strokeWidth="1" />
+            
+            {/* Right wing feathers */}
+            <path d="M62 46 C72 38, 78 43, 78 53 C78 56, 74 60, 68 58 C70 54, 68 48, 62 46 Z" fill="url(#grad-wing)" opacity="0.85" />
+            <path d="M64 50 C74 44, 76 48, 76 56 C76 58, 72 61, 68 59" fill="none" stroke="url(#grad-wing-stroke)" strokeWidth="1" />
+            
+            {/* Main Crest Shield */}
+            <path d="M50 33 L63 38 V53 C63 61, 50 67, 50 67 C50 67, 37 61, 37 53 V38 Z" fill="url(#grad-shield-3d)" stroke="#F3E8FF" strokeWidth="1.25" />
+            <path d="M43 48 L48 53 L57 44" fill="none" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         );
       
       // PLATINUM
-      case 'p1': // Platinum Warrior (Helmet)
+      case 'p1': // Platinum Warrior (3D Silver Trophy)
         return (
           <g>
-            <path d="M50 30 C40 30 35 38 35 50 L37 60 H45 L47 48 L50 51 L53 48 L55 60 H63 L65 50 C65 38 60 30 50 30 Z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
-            <path d="M50 30 V22 L56 25 M50 22 L44 25" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            {/* Left Handle */}
+            <path d="M39 37 C31 37, 29 47, 37 51" fill="none" stroke="url(#grad-platinum-cup)" strokeWidth="2.5" strokeLinecap="round" />
+            {/* Right Handle */}
+            <path d="M61 37 C69 37, 71 47, 63 51" fill="none" stroke="url(#grad-platinum-cup)" strokeWidth="2.5" strokeLinecap="round" />
+            
+            {/* Base stand */}
+            <polygon points="41,65 59,65 57,59 43,59" fill="url(#grad-platinum-cup)" />
+            <rect x="38" y="65" width="24" height="4" rx="1.5" fill="url(#grad-platinum-cup-shadow)" />
+            {/* Cup Stem */}
+            <rect x="46" y="54" width="8" height="6" fill="url(#grad-platinum-cup)" />
+            
+            {/* Cup Bowl (3D Beveled) */}
+            <path d="M36 33 H64 L61 54 C61 54, 50 59, 50 59 C50 59, 39 54, 39 54 Z" fill="url(#grad-platinum-cup)" stroke="#E2E8F0" strokeWidth="1" />
+            {/* Rim reflection ellipse */}
+            <ellipse cx="50" cy="33" rx="14" ry="2.5" fill="url(#grad-platinum-cup-shadow)" />
+            
+            {/* Blue Star decoration on cup */}
+            <path d="M50 39 L52 43 L57 43 L53 46 L55 50 L50 48 L45 50 L47 46 L43 43 L48 43 Z" fill="#22D3EE" />
           </g>
         );
-      case 'p2': // Platinum Elite (Shining Star)
-        return (
-          <path d="M50 28 L55 41 L69 43 L59 52 L62 65 L50 59 L38 65 L41 52 L31 43 L45 41 Z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
-        );
-      case 'p3': // Diet Champion (Laurel Wreath)
+      case 'p2': // Platinum Elite (3D Beveled Silver Star)
         return (
           <g>
-            <circle cx="50" cy="50" r="11" fill="none" stroke="currentColor" strokeWidth="2.5" />
-            <path d="M38 42 A12 12 0 0 0 38 58 M62 42 A12 12 0 0 1 62 58" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            {/* 3D Star: 5 Points (faceted light/dark sides) */}
+            {/* Point 1 (Top) */}
+            <polygon points="50,20 50,46 58,40" fill="#F8FAFC" />
+            <polygon points="50,20 50,46 42,40" fill="#94A3B8" />
+            
+            {/* Point 2 (Right) */}
+            <polygon points="76,40 50,46 63,52" fill="#E2E8F0" />
+            <polygon points="76,40 50,46 58,40" fill="#64748B" />
+            
+            {/* Point 3 (Bottom Right) */}
+            <polygon points="65,70 50,46 50,56" fill="#F8FAFC" />
+            <polygon points="65,70 50,46 63,52" fill="#475569" />
+            
+            {/* Point 4 (Bottom Left) */}
+            <polygon points="35,70 50,46 37,52" fill="#CBD5E1" />
+            <polygon points="35,70 50,46 50,56" fill="#334155" />
+            
+            {/* Point 5 (Left) */}
+            <polygon points="24,40 50,46 42,40" fill="#FFFFFF" />
+            <polygon points="24,40 50,46 37,52" fill="#475569" />
+            
+            {/* Center diamond spark */}
+            <circle cx="50" cy="46" r="2.5" fill="#22D3EE" />
+          </g>
+        );
+      case 'p3': // Diet Champion (Laurel Wreath & Apple/Shield)
+        return (
+          <g>
+            {/* Wreath dotted ring */}
+            <circle cx="50" cy="50" r="18" fill="none" stroke="url(#grad-platinum-cup)" strokeWidth="2.5" strokeDasharray="3 3" />
+            {/* Leaf curves */}
+            <path d="M32 50 Q32 37 43 33 M68 50 Q68 37 57 33 M32 50 Q32 63 43 67 M68 50 Q68 63 57 67" fill="none" stroke="#22D3EE" strokeWidth="1.2" />
+            
+            {/* Center Shield (Heart/Apple hybrid shape) */}
+            <path d="M50 37 C56 31, 63 41, 59 51 C55 61, 50 64, 50 64 C50 64, 45 61, 41 51 C37 41, 44 31, 50 37 Z" fill="url(#grad-platinum-shield)" stroke="#FFF" strokeWidth="1.2" />
+            {/* Apple Stem */}
+            <path d="M50 37 Q52 32 57 32" fill="none" stroke="#22D3EE" strokeWidth="1.5" strokeLinecap="round" />
           </g>
         );
 
       // GOLD
-      case 'g1': // Gold Fitness Pro (Dumbbell)
-        return (
-          <path d="M32 45 V55 M38 41 V59 M38 50 H62 M62 41 V59 M68 45 V55" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        );
-      case 'g2': // Endurance Master (Running timer)
+      case 'g1': // Gold Fitness Pro (3D Gold Lion Head)
         return (
           <g>
-            <circle cx="50" cy="48" r="12" fill="none" stroke="currentColor" strokeWidth="2.5" />
-            <path d="M50 36 V44 M50 44 H56" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <path d="M30 48 Q33 40 38 40 M70 48 Q67 40 62 40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            {/* Gold lion mane background silhouette */}
+            <path d="M50 28 L58 30 L63 24 L61 33 L69 33 L64 41 L71 45 L62 50 L65 59 L55 56 L50 64 L45 56 L35 59 L38 50 L29 45 L36 41 L31 33 L39 33 L37 24 L42 30 Z" fill="#92400E" stroke="#FBBF24" strokeWidth="1.25" />
+            
+            {/* Faceted geometric gold face */}
+            {/* Forehead */}
+            <polygon points="50,31 43,38 57,38" fill="#FDE047" />
+            {/* Nose bridge */}
+            <polygon points="50,31 46,47 54,47" fill="#FBBF24" />
+            <polygon points="50,31 46,47 43,38" fill="#D97706" />
+            <polygon points="50,31 54,47 57,38" fill="#FEF08A" />
+            {/* Cheeks */}
+            <polygon points="43,38 46,47 37,45" fill="#D97706" />
+            <polygon points="57,38 54,47 63,45" fill="#FDE047" />
+            {/* Snout */}
+            <polygon points="46,47 50,53 54,47" fill="#F59E0B" />
+            <polygon points="46,47 50,53 43,51" fill="#B45309" />
+            <polygon points="54,47 50,53 57,51" fill="#FDE047" />
+            {/* Chin */}
+            <polygon points="50,53 46,57 54,57" fill="#78350F" />
+            {/* Eyes */}
+            <polygon points="46,40 48,42 45,42" fill="#FFF" />
+            <polygon points="54,40 52,42 55,42" fill="#FFF" />
           </g>
         );
-      case 'g3': // Strength Builder (Trending Up)
+      case 'g2': // Endurance Master (Stopwatch & Gold Flame)
         return (
           <g>
-            <path d="M34 58 L46 46 L54 52 L66 38" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M56 38 H66 V48" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            {/* Stopwatch Outer Ring */}
+            <circle cx="50" cy="51" r="16" fill="none" stroke="url(#grad-gold-flame-border)" strokeWidth="3.2" />
+            {/* Knobs */}
+            <rect x="48" y="31" width="4" height="4" fill="url(#grad-gold-flame-border)" />
+            <circle cx="50" cy="30" r="2.2" fill="#FDE047" />
+            <path d="M61 36 L64 33" fill="none" stroke="#FDE047" strokeWidth="2" strokeLinecap="round" />
+            
+            {/* 3D Flame */}
+            {/* Outer red-orange flame */}
+            <path d="M50 61 C57 61, 61 52, 57 44 C53 48, 51 41, 50 36 C49 41, 47 48, 43 44 C39 52, 43 61, 50 61 Z" fill="#EA580C" />
+            {/* Mid golden flame */}
+            <path d="M50 61 C55 61, 58 55, 55 49 C52 52, 51 46, 50 41 C49 46, 48 52, 45 49 C42 55, 45 61, 50 61 Z" fill="#FBBF24" />
+            {/* Inner yellow-white flame core */}
+            <path d="M50 61 C53 61, 55 57, 53 53 C51 55, 50 51, 50 47 C50 51, 49 55, 47 53 C45 57, 47 61, 50 61 Z" fill="#FEF08A" />
+          </g>
+        );
+      case 'g3': // Strength Builder (Gold 3D Progress Arrow)
+        return (
+          <g>
+            {/* Extruded shadow block */}
+            <path d="M37 56 L47 46 L54 51 L64 39 H56 V36 H67 V47 H64 L64 41 L54 53 L47 48 L38 58 Z" fill="#78350F" />
+            {/* Front gold arrow face */}
+            <path d="M35 55 L45 45 L52 50 L62 38 H54 V35 H65 V46 H62 L62 40 L52 52 L45 47 L36 57 Z" fill="url(#grad-GOLD-inner)" stroke="#FFF" strokeWidth="0.5" />
+            
+            {/* Base block metrics */}
+            <rect x="33" y="60" width="9" height="4.5" rx="1.2" fill="#78350F" />
+            <rect x="45" y="60" width="9" height="4.5" rx="1.2" fill="#D97706" />
+            <rect x="57" y="60" width="9" height="4.5" rx="1.2" fill="#FDE047" />
           </g>
         );
 
       // SILVER
-      case 's1': // Silver Target
+      case 's1': // Silver Target (3D Target & Sparkle)
         return (
           <g>
-            <circle cx="50" cy="50" r="16" fill="none" stroke="currentColor" strokeWidth="2" />
-            <circle cx="50" cy="50" r="10" fill="none" stroke="currentColor" strokeWidth="2" />
-            <circle cx="50" cy="50" r="4" fill="currentColor" />
+            {/* Target rings */}
+            <circle cx="50" cy="50" r="18" fill="url(#grad-silver-target-dark)" stroke="url(#grad-silver-target-light)" strokeWidth="1.5" />
+            <circle cx="50" cy="50" r="12" fill="url(#grad-silver-target-light)" stroke="url(#grad-silver-target-dark)" strokeWidth="1.25" />
+            <circle cx="50" cy="50" r="6" fill="#EF4444" />
+            <circle cx="50" cy="50" r="2.5" fill="#B91C1C" />
+            
+            {/* Silver arrow hitting the center */}
+            <line x1="26" y1="74" x2="46" y2="54" stroke="#F1F5F9" strokeWidth="1.75" strokeLinecap="round" />
+            {/* Fletching */}
+            <polygon points="24,76 21,83 28,80 30,74" fill="#64748B" />
+            <polygon points="26,74 23,81 30,78 32,72" fill="#94A3B8" />
+            {/* Tip */}
+            <polygon points="45,55 47,49 51,53" fill="#E2E8F0" />
+            
+            {/* Highlight spark */}
+            <polygon points="50,42 51,45 54,45 52,47 53,50 50,48 47,50 48,47 46,45 49,45" fill="#FFF" />
           </g>
         );
-      case 's2': // Silver Calendar
+      case 's2': // Silver Consistent (3D Hexagon Star Shield)
         return (
           <g>
-            <rect x="35" y="36" width="30" height="28" rx="3" fill="none" stroke="currentColor" strokeWidth="2.5" />
-            <path d="M35 44 H65 M43 32 V36 M57 32 V36" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <circle cx="45" cy="50" r="1.5" fill="currentColor" />
-            <circle cx="55" cy="50" r="1.5" fill="currentColor" />
-            <circle cx="50" cy="56" r="1.5" fill="currentColor" />
+            {/* Silver shield */}
+            <path d="M50 31 L65 35 V52 C65 61, 50 66, 50 66 C50 66, 35 61, 35 52 V31 Z" fill="url(#grad-silver-target-dark)" stroke="url(#grad-silver-target-light)" strokeWidth="1.5" />
+            
+            {/* Faceted 3D Silver Star inside shield */}
+            <g className="translate-y-1">
+              <polygon points="50,33 50,45 57,39" fill="#FFF" />
+              <polygon points="50,33 50,45 43,39" fill="#94A3B8" />
+              <polygon points="71,39 50,45 61,50" fill="#E2E8F0" />
+              <polygon points="71,39 50,45 57,39" fill="#64748B" />
+              <polygon points="63,65 50,45 50,53" fill="#FFF" />
+              <polygon points="63,65 50,45 61,50" fill="#475569" />
+              <polygon points="37,65 50,45 39,50" fill="#E2E8F0" />
+              <polygon points="37,65 50,45 50,53" fill="#334155" />
+              <polygon points="29,39 50,45 43,39" fill="#F8FAFC" />
+              <polygon points="29,39 50,45 39,50" fill="#475569" />
+            </g>
           </g>
         );
-      case 's3': // Silver Sneaker
+      case 's3': // Silver Athlete (3D Wing)
         return (
-          <path d="M33 55 Q40 40 50 40 Q57 40 65 47 V55 Z M44 40 V55 M55 43 V55" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <g>
+            {/* Wing shadow */}
+            <path d="M68 33 C68 33, 51 37, 43 47 C37 54, 33 63, 33 63 C33 63, 43 59, 51 55 C59 51, 68 43, 68 33 Z" fill="#334155" />
+            {/* Wing primary feathers (light chrome) */}
+            <path d="M68 31 C68 31, 53 35, 41 45 C35 51, 31 59, 31 59 C31 59, 41 55, 49 51 C57 47, 68 37, 68 31 Z" fill="url(#grad-silver-target-light)" stroke="#FFF" strokeWidth="0.5" />
+            {/* Secondary feather layer */}
+            <path d="M64 39 C64 39, 51 43, 43 51 C39 56, 35 63, 35 63 C35 63, 43 59, 49 55 C55 51, 64 45, 64 39 Z" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="0.5" />
+            {/* Small tertiary layer */}
+            <path d="M60 47 C60 47, 49 51, 43 57 C41 60, 37 67, 37 67 C37 67, 43 64, 47 61 C51 58, 60 53, 60 47 Z" fill="#94A3B8" stroke="#64748B" strokeWidth="0.5" />
+          </g>
         );
 
       // BRONZE
-      case 'b1': // Bronze Play
+      case 'b1': // Bronze Starter (3D Bronze Barbell)
         return (
-          <path d="M42 36 L62 50 L42 64 Z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <g>
+            {/* Shaft */}
+            <rect x="28" y="47" width="44" height="6" rx="2" fill="url(#grad-bronze-barbell)" stroke="#7C2D12" strokeWidth="0.8" />
+            <line x1="37" y1="47" x2="37" y2="53" stroke="#431407" strokeWidth="1.5" />
+            <line x1="63" y1="47" x2="63" y2="53" stroke="#431407" strokeWidth="1.5" />
+            
+            {/* Left stacked weights */}
+            <rect x="23" y="36" width="6" height="28" rx="2" fill="url(#grad-bronze-barbell-dark)" stroke="#7C2D12" strokeWidth="1" />
+            <rect x="16" y="40" width="6" height="20" rx="2" fill="url(#grad-bronze-barbell)" stroke="#7C2D12" strokeWidth="1" />
+            <rect x="29" y="44" width="2" height="12" rx="0.5" fill="#EA580C" />
+            
+            {/* Right stacked weights */}
+            <rect x="71" y="36" width="6" height="28" rx="2" fill="url(#grad-bronze-barbell-dark)" stroke="#7C2D12" strokeWidth="1" />
+            <rect x="78" y="40" width="6" height="20" rx="2" fill="url(#grad-bronze-barbell)" stroke="#7C2D12" strokeWidth="1" />
+            <rect x="69" y="44" width="2" height="12" rx="0.5" fill="#EA580C" />
+            
+            {/* Specular line */}
+            <line x1="29" y1="49" x2="71" y2="49" stroke="#FFEDD5" strokeWidth="1.25" opacity="0.65" />
+          </g>
         );
-      case 'b2': // Bronze Plus
+      case 'b2': // Bronze Performer (Bronze Shield & Flexing Silhouette)
         return (
-          <path d="M50 35 V65 M35 50 H65" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          <g>
+            {/* Bronze crest */}
+            <path d="M50 33 L64 37 V52 C64 61, 50 66, 50 66 C50 66, 36 61, 36 52 V37 Z" fill="url(#grad-bronze-barbell-dark)" stroke="url(#grad-bronze-barbell)" strokeWidth="1.5" />
+            {/* Silhouette details */}
+            <circle cx="50" cy="41" r="2.8" fill="#FFEDD5" />
+            <polygon points="50,44 45,53 55,53" fill="#EA580C" />
+            <path d="M45 47 Q41 41 38 45" fill="none" stroke="#FFEDD5" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M55 47 Q59 41 62 45" fill="none" stroke="#FFEDD5" strokeWidth="2.5" strokeLinecap="round" />
+            <rect x="44" y="55" width="12" height="2" fill="#EA580C" />
+          </g>
         );
-      case 'b3': // Bronze Message
+      case 'b3': // Bronze Challenger (Bronze Chat Bubble & Star)
         return (
-          <path d="M35 38 H65 V56 H45 L35 64 Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <g>
+            {/* Chat Bubble outline */}
+            <path d="M33 37 H67 C69 37, 71 39, 71 41 V53 C71 55, 69 57, 67 57 H45 L35 64 V57 H33 C31 57, 29 55, 29 53 V41 C29 39, 31 37, 33 37 Z" fill="url(#grad-bronze-barbell)" stroke="#7C2D12" strokeWidth="1.5" strokeLinejoin="round" />
+            {/* Chat Lines */}
+            <line x1="38" y1="44" x2="62" y2="44" stroke="#431407" strokeWidth="2" strokeLinecap="round" />
+            <line x1="38" y1="50" x2="54" y2="50" stroke="#431407" strokeWidth="2" strokeLinecap="round" />
+            {/* Little copper star */}
+            <polygon points="62,50 63,52 65,52 63,53 64,55 62,54 60,55 61,53 59,52 61,52" fill="#FFEDD5" />
+          </g>
         );
 
       default:
@@ -191,60 +385,126 @@ const BadgeVisual = ({ id, tier, unlocked, isHovered }: { id: string; tier: stri
     switch (tier) {
       case 'DIAMOND':
         return (
-          <polygon 
-            points="50,15 80,32 80,68 50,85 20,68 20,32" 
-            fill={colors.bg} 
-            stroke={`url(#${gradId})`} 
-            strokeWidth="3.5" 
-            filter={unlocked ? `url(#${filterId})` : undefined} 
-            strokeLinejoin="round"
-          />
+          <g>
+            {/* Ornate Winged Shield Frame */}
+            <path 
+              d="M50 10 C66 10, 86 18, 86 46 C86 71, 50 91, 50 91 C50 91, 14 71, 14 46 C14 18, 34 10, 50 10 Z" 
+              fill="url(#bg-grad-DIAMOND)" 
+              stroke="url(#grad-DIAMOND-border)" 
+              strokeWidth="4" 
+              filter={unlocked ? 'url(#glow-DIAMOND)' : undefined}
+            />
+            <path 
+              d="M50 18 C61 18, 77 24, 77 46 C77 66, 50 82, 50 82 C50 82, 23 66, 23 46 C23 24, 39 18, 50 18 Z" 
+              fill="#09090b" 
+              stroke="url(#grad-DIAMOND-inner)" 
+              strokeWidth="1.5" 
+            />
+          </g>
         );
       case 'PLATINUM':
         return (
-          <polygon 
-            points="50,15 78,24 85,50 70,80 30,80 15,50 22,24" 
-            fill={colors.bg} 
-            stroke={`url(#${gradId})`} 
-            strokeWidth="3.5" 
-            filter={unlocked ? `url(#${filterId})` : undefined} 
-            strokeLinejoin="round"
-          />
+          <g>
+            {/* Heavy Octagonal Plate Frame */}
+            <path 
+              d="M50 11 L81 19 L83 51 L50 89 L17 51 L19 19 Z" 
+              fill="url(#bg-grad-PLATINUM)" 
+              stroke="url(#grad-PLATINUM-border)" 
+              strokeWidth="4" 
+              strokeLinejoin="round"
+              filter={unlocked ? 'url(#glow-PLATINUM)' : undefined}
+            />
+            <path 
+              d="M50 18 L75 24 L77 49 L50 80 L23 49 L25 24 Z" 
+              fill="#09090b" 
+              stroke="url(#grad-PLATINUM-inner)" 
+              strokeWidth="1.5" 
+              strokeLinejoin="round"
+            />
+          </g>
         );
       case 'GOLD':
         return (
-          <circle 
-            cx="50" 
-            cy="50" 
-            r="35" 
-            fill={colors.bg} 
-            stroke={`url(#${gradId})`} 
-            strokeWidth="3.5" 
-            filter={unlocked ? `url(#${filterId})` : undefined}
-          />
+          <g>
+            {/* Golden leaves backing */}
+            <g stroke="url(#grad-GOLD-border)" strokeWidth="1.25" fill="url(#grad-GOLD-leaf)">
+              {/* Left leaves */}
+              <path d="M22 62 C13 56, 17 38, 27 34 C25 40, 21 48, 23 54" />
+              <path d="M25 46 C19 40, 23 26, 33 24 C31 30, 27 38, 27 42" />
+              <path d="M33 32 C29 24, 35 12, 43 14 C39 20, 37 26, 35 30" />
+              {/* Right leaves */}
+              <path d="M78 62 C87 56, 83 38, 73 34 C75 40, 79 48, 77 54" />
+              <path d="M75 46 C81 40, 77 26, 67 24 C69 30, 73 38, 73 42" />
+              <path d="M67 32 C71 24, 65 12, 57 14 C61 20, 63 26, 65 30" />
+            </g>
+            {/* Main Gold Crest */}
+            <path 
+              d="M50 14 L77 24 V54 C77 71, 50 85, 50 85 C50 85, 23 71, 23 54 V24 Z" 
+              fill="url(#bg-grad-GOLD)" 
+              stroke="url(#grad-GOLD-border)" 
+              strokeWidth="3.5" 
+              strokeLinejoin="round"
+              filter={unlocked ? 'url(#glow-GOLD)' : undefined}
+            />
+            <path 
+              d="M50 20 L71 28 V51 C71 65, 50 77, 50 77 C50 77, 29 65, 29 51 V28 Z" 
+              fill="#09090b" 
+              stroke="url(#grad-GOLD-inner)" 
+              strokeWidth="1.5" 
+              strokeLinejoin="round"
+            />
+          </g>
         );
       case 'SILVER':
         return (
-          <circle 
-            cx="50" 
-            cy="50" 
-            r="35" 
-            fill={colors.bg} 
-            stroke={`url(#${gradId})`} 
-            strokeWidth="3" 
-            filter={unlocked ? `url(#${filterId})` : undefined}
-          />
+          <g>
+            {/* Hexagon Frame with Rivets */}
+            <polygon 
+              points="50,11 83,29 83,71 50,89 17,71 17,29" 
+              fill="url(#bg-grad-SILVER)" 
+              stroke="url(#grad-SILVER-border)" 
+              strokeWidth="4" 
+              strokeLinejoin="round"
+              filter={unlocked ? 'url(#glow-SILVER)' : undefined}
+            />
+            <polygon 
+              points="50,17 77,32 77,68 50,83 23,68 23,32" 
+              fill="#09090b" 
+              stroke="url(#grad-SILVER-inner)" 
+              strokeWidth="1.5" 
+              strokeLinejoin="round"
+            />
+            {/* Studs */}
+            <circle cx="50" cy="14" r="2" fill="url(#grad-SILVER-rivet)" />
+            <circle cx="80" cy="31" r="2" fill="url(#grad-SILVER-rivet)" />
+            <circle cx="80" cy="69" r="2" fill="url(#grad-SILVER-rivet)" />
+            <circle cx="50" cy="86" r="2" fill="url(#grad-SILVER-rivet)" />
+            <circle cx="20" cy="69" r="2" fill="url(#grad-SILVER-rivet)" />
+            <circle cx="20" cy="31" r="2" fill="url(#grad-SILVER-rivet)" />
+          </g>
         );
       case 'BRONZE':
         return (
-          <polygon 
-            points="50,15 80,30 80,70 50,85 20,70 20,30" 
-            fill={colors.bg} 
-            stroke={`url(#${gradId})`} 
-            strokeWidth="3" 
-            filter={unlocked ? `url(#${filterId})` : undefined}
-            strokeLinejoin="round"
-          />
+          <g>
+            {/* Heavy Hexagon Shield Frame */}
+            <polygon 
+              points="50,13 81,30 81,70 50,87 19,70 19,30" 
+              fill="url(#bg-grad-BRONZE)" 
+              stroke="url(#grad-BRONZE-border)" 
+              strokeWidth="4" 
+              strokeLinejoin="round"
+              filter={unlocked ? 'url(#glow-BRONZE)' : undefined}
+            />
+            <polygon 
+              points="50,19 75,33 75,67 50,81 25,67 25,33" 
+              fill="#09090b" 
+              stroke="url(#grad-BRONZE-inner)" 
+              strokeWidth="1.5" 
+              strokeLinejoin="round"
+            />
+            {/* Accent Star at bottom */}
+            <path d="M50 75 L52 79 L57 79 L53 82 L55 86 L50 83 L45 86 L47 82 L43 79 L48 79 Z" fill="url(#grad-BRONZE-inner)" />
+          </g>
         );
       default:
         return null;
@@ -253,7 +513,7 @@ const BadgeVisual = ({ id, tier, unlocked, isHovered }: { id: string; tier: stri
 
   return (
     <div className="relative w-full h-full flex items-center justify-center medal-shine-container rounded-full">
-      {/* Soft spotlight behind active medals */}
+      {/* Spotlight behind unlocked badge */}
       {unlocked && (
         <div 
           className="absolute w-[68px] h-[68px] rounded-full filter blur-[10px] opacity-40 transition-transform duration-500"
@@ -264,7 +524,7 @@ const BadgeVisual = ({ id, tier, unlocked, isHovered }: { id: string; tier: stri
         />
       )}
 
-      {/* Shimmer sweep glass glint mask */}
+      {/* Shimmer sweep overlay */}
       {unlocked && (
         <div className="absolute inset-0 rounded-full overflow-hidden z-20 pointer-events-none">
           <div className="medal-shine-overlay" />
@@ -273,33 +533,178 @@ const BadgeVisual = ({ id, tier, unlocked, isHovered }: { id: string; tier: stri
 
       <svg 
         viewBox="0 0 100 100" 
-        className={`w-[82px] h-[82px] transition-all duration-500 z-10 ${unlocked ? 'text-white' : 'text-white/20'}`}
+        className={`w-[82px] h-[82px] transition-all duration-500 z-10`}
         style={{
-          transform: isHovered && unlocked ? 'rotate(5deg) scale(1.05)' : 'none'
+          transform: isHovered && unlocked ? 'rotate(5deg) scale(1.05)' : 'none',
+          filter: unlocked ? undefined : 'grayscale(100%) opacity(0.2)'
         }}
       >
         <defs>
-          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={unlocked ? colors.primary : '#475569'} />
-            <stop offset="50%" stopColor={unlocked ? '#FFFFFF' : '#334155'} />
-            <stop offset="100%" stopColor={unlocked ? colors.secondary : '#1E293B'} />
+          {/* Bevel and Glow Filters */}
+          <filter id="glow-DIAMOND" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodColor="#A855F7" floodOpacity="0.8" />
+          </filter>
+          <filter id="glow-PLATINUM" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodColor="#06B6D4" floodOpacity="0.8" />
+          </filter>
+          <filter id="glow-GOLD" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodColor="#FBBF24" floodOpacity="0.8" />
+          </filter>
+          <filter id="glow-SILVER" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#CBD5E1" floodOpacity="0.6" />
+          </filter>
+          <filter id="glow-BRONZE" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#F97316" floodOpacity="0.6" />
+          </filter>
+
+          {/* Core Gem/Metal Centerpiece Gradients */}
+          <linearGradient id="grad-lightning" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="40%" stopColor="#F59E0B" />
+            <stop offset="85%" stopColor="#A855F7" />
+            <stop offset="100%" stopColor="#7E22CE" />
+          </linearGradient>
+          <linearGradient id="grad-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#C084FC" />
+            <stop offset="100%" stopColor="#4F46E5" />
+          </linearGradient>
+          <linearGradient id="grad-wing-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#E9D5FF" />
+            <stop offset="100%" stopColor="#312E81" />
+          </linearGradient>
+          <linearGradient id="grad-shield-3d" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#C084FC" />
+            <stop offset="50%" stopColor="#7C3AED" />
+            <stop offset="100%" stopColor="#3B0764" />
+          </linearGradient>
+          <linearGradient id="grad-platinum-cup" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="35%" stopColor="#E2E8F0" />
+            <stop offset="70%" stopColor="#94A3B8" />
+            <stop offset="100%" stopColor="#475569" />
+          </linearGradient>
+          <linearGradient id="grad-platinum-cup-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#94A3B8" />
+            <stop offset="100%" stopColor="#1E293B" />
+          </linearGradient>
+          <linearGradient id="grad-platinum-shield" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#E2E8F0" />
+            <stop offset="50%" stopColor="#22D3EE" />
+            <stop offset="100%" stopColor="#0891B2" />
+          </linearGradient>
+          <linearGradient id="grad-gold-flame-border" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="50%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#78350F" />
+          </linearGradient>
+          <linearGradient id="grad-silver-target-light" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="50%" stopColor="#E2E8F0" />
+            <stop offset="100%" stopColor="#94A3B8" />
+          </linearGradient>
+          <linearGradient id="grad-silver-target-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#94A3B8" />
+            <stop offset="50%" stopColor="#475569" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+          <linearGradient id="grad-bronze-barbell" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FED7AA" />
+            <stop offset="50%" stopColor="#EA580C" />
+            <stop offset="100%" stopColor="#7C2D12" />
+          </linearGradient>
+          <linearGradient id="grad-bronze-barbell-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#EA580C" />
+            <stop offset="50%" stopColor="#9A3412" />
+            <stop offset="100%" stopColor="#431407" />
           </linearGradient>
 
-          <filter id={filterId} x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur in="SourceAlpha" stdDeviation="3.5" />
-            <feOffset dx="0" dy="0" result="offsetblur" />
-            <feFlood floodColor={colors.primary} />
-            <feComposite in2="offsetblur" operator="in" />
-            <feMerge>
-              <feMergeNode />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
+          {/* Diamond Plate Gradients */}
+          <linearGradient id="grad-DIAMOND-border" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#F5D0FE" />
+            <stop offset="50%" stopColor="#A855F7" />
+            <stop offset="100%" stopColor="#581C87" />
+          </linearGradient>
+          <linearGradient id="grad-DIAMOND-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#D8B4FE" />
+            <stop offset="100%" stopColor="#3B0764" />
+          </linearGradient>
+          <radialGradient id="bg-grad-DIAMOND" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#3B0764" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#09090B" stopOpacity="0.95" />
+          </radialGradient>
+
+          {/* Platinum Plate Gradients */}
+          <linearGradient id="grad-PLATINUM-border" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#E2E8F0" />
+            <stop offset="45%" stopColor="#06B6D4" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+          <linearGradient id="grad-PLATINUM-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#22D3EE" />
+            <stop offset="100%" stopColor="#155E75" />
+          </linearGradient>
+          <radialGradient id="bg-grad-PLATINUM" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#083344" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#09090B" stopOpacity="0.95" />
+          </radialGradient>
+
+          {/* Gold Plate Gradients */}
+          <linearGradient id="grad-GOLD-border" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="50%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#78350F" />
+          </linearGradient>
+          <linearGradient id="grad-GOLD-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FDE047" />
+            <stop offset="100%" stopColor="#92400E" />
+          </linearGradient>
+          <radialGradient id="bg-grad-GOLD" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#451A03" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#09090B" stopOpacity="0.95" />
+          </radialGradient>
+          <linearGradient id="grad-GOLD-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="100%" stopColor="#B45309" />
+          </linearGradient>
+
+          {/* Silver Plate Gradients */}
+          <linearGradient id="grad-SILVER-border" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#F8FAFC" />
+            <stop offset="50%" stopColor="#94A3B8" />
+            <stop offset="100%" stopColor="#334155" />
+          </linearGradient>
+          <linearGradient id="grad-SILVER-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#CBD5E1" />
+            <stop offset="100%" stopColor="#475569" />
+          </linearGradient>
+          <radialGradient id="bg-grad-SILVER" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#1E293B" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#09090B" stopOpacity="0.95" />
+          </radialGradient>
+          <linearGradient id="grad-SILVER-rivet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor="#64748B" />
+          </linearGradient>
+
+          {/* Bronze Plate Gradients */}
+          <linearGradient id="grad-BRONZE-border" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFEDD5" />
+            <stop offset="50%" stopColor="#EA580C" />
+            <stop offset="100%" stopColor="#3B0764" />
+          </linearGradient>
+          <linearGradient id="grad-BRONZE-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FED7AA" />
+            <stop offset="100%" stopColor="#7C2D12" />
+          </linearGradient>
+          <radialGradient id="bg-grad-BRONZE" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#2D0F05" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#09090B" stopOpacity="0.95" />
+          </radialGradient>
         </defs>
 
         {renderWrapper()}
         
-        <g className="translate-y-0.5" style={{ color: unlocked ? colors.primary : '#475569' }}>
+        <g className="translate-y-0.5">
           {renderIconContent()}
         </g>
       </svg>
@@ -640,7 +1045,7 @@ const Badges = () => {
           transition: transform 0.5s ease;
         }
         .badge-card-container:hover .medal-shine-overlay {
-          animation: shine-sweep 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+          animation: shine-sweep 1.2s cubic-bezier(0.25, 1, 0.5, 1);
         }
         .spotlight {
           position: absolute;
@@ -649,6 +1054,14 @@ const Badges = () => {
           pointer-events: none;
           mix-blend-mode: screen;
           animation: spotlight-pulse 10s ease-in-out infinite;
+        }
+        .badge-card-container {
+          perspective: 1000px;
+          transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s, border-color 0.4s;
+        }
+        .badge-card-container:hover {
+          transform: translateY(-6px) rotateX(6deg) rotateY(-3deg) scale(1.03);
+          box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6) !important;
         }
       `}</style>
 

@@ -1,21 +1,68 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Star, MapPin, Map, List } from 'lucide-react';
+import { Search, Star, MapPin, Map, List, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import BottomNav from '@/components/BottomNav';
+import { api } from '@/lib/api';
+import GymDetailsModal from '@/components/GymDetailsModal';
 
 const filters = ['Price', 'Rating', 'Distance', 'Offers'];
-
-const gyms = [
-  { name: "Gold's Gym", distance: '1.2 km', rating: 4.5, price: '₹2,999', originalPrice: '₹5,999', offer: '50% OFF First Month', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80' },
-  { name: 'Anytime Fitness', distance: '2.5 km', rating: 4.3, price: 'FREE', originalPrice: '₹3,499', offer: 'First Month Free', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80' },
-  { name: 'CrossFit Box Elite', distance: '3.8 km', rating: 4.7, price: '₹2,099', originalPrice: '₹3,499', offer: '40% OFF', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80' },
-];
 
 const Gyms = () => {
   const [view, setView] = useState<'list' | 'map'>('list');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [gymList, setGymList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedGym, setSelectedGym] = useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const fetchGyms = async () => {
+      try {
+        const res = await api.home.getGymOffers();
+        setGymList(res);
+      } catch (err) {
+        console.error("Failed to load gyms", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchGyms();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center pb-20 bg-[#09090b]">
+        <Loader2 className="animate-spin text-primary w-8 h-8" />
+        <BottomNav />
+      </div>
+    );
+  }
+
+  // Filter list based on search query
+  const filteredGyms = gymList.filter(g => {
+    const query = searchQuery.toLowerCase();
+    return g.name.toLowerCase().includes(query) || (g.location && g.location.toLowerCase().includes(query));
+  });
+
+  // Sort list based on active filter
+  const sortedGyms = [...filteredGyms].sort((a, b) => {
+    if (activeFilter === 'Rating') {
+      return b.rating - a.rating;
+    }
+    if (activeFilter === 'Distance') {
+      return parseFloat(a.distance) - parseFloat(b.distance);
+    }
+    if (activeFilter === 'Price') {
+      const getNumericPrice = (p: string) => {
+        if (p.toLowerCase().includes('free')) return 0;
+        return parseInt(p.replace(/[^0-9]/g, '')) || 0;
+      };
+      return getNumericPrice(a.price) - getNumericPrice(b.price);
+    }
+    return 0;
+  });
 
   return (
     <div className="pb-20 min-h-screen bg-[#09090b]">
@@ -32,7 +79,12 @@ const Gyms = () => {
 
         <div className="relative mt-4">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search gyms near you..." className="pl-9 h-11 rounded-xl bg-secondary border-0" />
+          <Input 
+            placeholder="Search gyms near you..." 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 h-11 rounded-xl bg-secondary border-0 text-white" 
+          />
         </div>
 
         <div className="flex gap-2 mt-3 overflow-x-auto hide-scrollbar">
@@ -51,13 +103,14 @@ const Gyms = () => {
 
         {view === 'list' ? (
           <div className="mt-4 space-y-3">
-            {gyms.map((g, i) => (
+            {sortedGyms.map((g, i) => (
               <motion.div
                 key={g.name}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.08 }}
-                className="glass rounded-2xl overflow-hidden"
+                onClick={() => setSelectedGym(g)}
+                className="glass rounded-2xl overflow-hidden cursor-pointer hover:border-primary/20 transition-all duration-300"
               >
                 <img src={g.image} alt={g.name} className="w-full h-36 object-cover" />
                 <div className="p-4">
@@ -76,7 +129,16 @@ const Gyms = () => {
                   </div>
                   <div className="flex items-center justify-between mt-3">
                     <span className="text-[10px] bg-primary/20 text-primary px-2.5 py-1 rounded-full font-medium">{g.offer}</span>
-                    <Button size="sm" className="rounded-xl text-xs h-8">View Deal</Button>
+                    <Button 
+                      size="sm" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedGym(g);
+                      }}
+                      className="rounded-xl text-xs h-8"
+                    >
+                      View Deal
+                    </Button>
                   </div>
                 </div>
               </motion.div>
@@ -90,12 +152,16 @@ const Gyms = () => {
               <p className="text-sm text-muted-foreground">Map view</p>
               {/* Mock pins */}
               <div className="flex gap-6 mt-4">
-                {gyms.map((g) => (
-                  <div key={g.name} className="flex flex-col items-center">
-                    <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-                      <MapPin size={14} className="text-primary-foreground" />
+                {sortedGyms.map((g) => (
+                  <div 
+                    key={g.name} 
+                    onClick={() => setSelectedGym(g)}
+                    className="flex flex-col items-center cursor-pointer hover:scale-105 transition-transform"
+                  >
+                    <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center shadow-lg">
+                      <MapPin size={14} className="text-primary-foreground animate-bounce" />
                     </div>
-                    <span className="text-[9px] text-muted-foreground mt-1">{g.name.split(' ')[0]}</span>
+                    <span className="text-[9px] text-white font-semibold mt-1 bg-black/60 px-1.5 py-0.5 rounded">{g.name.split(' ')[0]}</span>
                   </div>
                 ))}
               </div>
@@ -104,6 +170,7 @@ const Gyms = () => {
         )}
       </div>
       <BottomNav />
+      <GymDetailsModal gym={selectedGym} onClose={() => setSelectedGym(null)} />
     </div>
   );
 };
